@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "name": "bb-kit",
   "displayName": "bb-kit",
-  "description": "Плагины рабочей среды bb: русский интерфейс, вкладки диалогов, подсказка следующего сообщения, локальный голосовой ввод.",
+  "description": "Плагины рабочей среды bb: русский интерфейс, вкладки диалогов, подсказка следующего сообщения, настройка внешнего вида, локальный голосовой ввод.",
   "plugins": [
     {
       "id": "ru",
@@ -34,6 +34,16 @@
       "tags": ["composer", "suggestions"],
       "author": { "name": "ntappw", "github": "ntappw" },
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/next-prompt", "ref": "main" } }
+    },
+    {
+      "id": "chat-layout",
+      "displayName": "Внешний вид",
+      "description": "Раздвигает ленту диалога шире 760 px и делает вставки кода в тексте ответов заметнее. Ширина и стиль настраиваются.",
+      "icon": "MoveHorizontal",
+      "category": "themes-and-appearance",
+      "tags": ["layout", "width", "readability"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/chat-layout", "ref": "main" } }
     },
     {
       "id": "local-voice",

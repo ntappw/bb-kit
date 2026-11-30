@@ -55,6 +55,18 @@
       "verify": { "run": "bb plugin list", "expect": "next-prompt@… running" }
     },
     {
+      "id": "chat-layout",
+      "group": "interface",
+      "title": "Внешний вид",
+      "summary": "Лента диалога и поле ввода шире стандартных 760 px, вставки кода в тексте ответов заметнее. Ширину и стиль меняют в настройках плагина.",
+      "default": false,
+      "source": "плагин chat-layout из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin chat-layout --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "chat-layout@… running" }
+    },
+    {
       "id": "computer-use",
       "group": "agent",
       "title": "Управление компьютером",

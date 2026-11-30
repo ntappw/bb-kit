@@ -6,6 +6,7 @@
     { "name": "ru", "source": "./plugins/ru" },
     { "name": "thread-tabs", "source": "./plugins/thread-tabs" },
     { "name": "next-prompt", "source": "./plugins/next-prompt" },
+    { "name": "chat-layout", "source": "./plugins/chat-layout" },
     { "name": "local-voice", "source": "./plugins/local-voice" }
   ]
 }
