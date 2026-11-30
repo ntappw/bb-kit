@@ -1,0 +1,37 @@
+[
+  {
+    "source": "Next",
+    "translation": "Следующая",
+    "ancestorAriaLabel": "Results pagination"
+  },
+  {
+    "source": "Previous",
+    "translation": "Предыдущая",
+    "ancestorAriaLabel": "Results pagination"
+  },
+  {
+    "source": "Clean",
+    "translation": "Без конфликтов",
+    "siblingText": "Mergeability"
+  },
+  {
+    "source": "Updated",
+    "translation": "Обновлено",
+    "siblingText": "Reference sheet"
+  },
+  {
+    "source": "Never",
+    "translation": "Никогда не использовался",
+    "precedingText": "Last used"
+  },
+  {
+    "source": "Never",
+    "translation": "Никогда не обновлялась",
+    "precedingText": "Usage refreshed"
+  },
+  {
+    "source": "None",
+    "translation": "None",
+    "ancestorAriaLabel": "Reasoning"
+  }
+]

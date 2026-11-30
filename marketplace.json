@@ -1,0 +1,49 @@
+{
+  "$schema": "https://getbb.app/schemas/marketplace-v2.schema.json",
+  "schemaVersion": 2,
+  "name": "bb-kit",
+  "displayName": "bb-kit",
+  "description": "Плагины рабочей среды bb: русский интерфейс, вкладки диалогов, подсказка следующего сообщения, локальный голосовой ввод.",
+  "plugins": [
+    {
+      "id": "ru",
+      "displayName": "Русский язык интерфейса",
+      "description": "Переводит меню, настройки и служебные подписи BB на русский, сохраняя имена, команды и код. Отключение возвращает английский.",
+      "icon": "Globe",
+      "category": "themes-and-appearance",
+      "tags": ["russian", "localization", "interface"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/ru", "ref": "main" } }
+    },
+    {
+      "id": "thread-tabs",
+      "displayName": "Вкладки диалогов",
+      "description": "Открытые диалоги вкладками над перепиской, как вкладки редактора в VS Code: переключение, закрытие, перетаскивание.",
+      "icon": "PanelTop",
+      "category": "thread-management",
+      "tags": ["tabs", "threads", "navigation"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/thread-tabs", "ref": "main" } }
+    },
+    {
+      "id": "next-prompt",
+      "displayName": "Подсказка следующего сообщения",
+      "description": "Агент в конце ответа предлагает вариант вашего следующего сообщения; он показан над полем ввода, Tab вставляет его.",
+      "icon": "Sparkles",
+      "category": "thread-content",
+      "tags": ["composer", "suggestions"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/next-prompt", "ref": "main" } }
+    },
+    {
+      "id": "local-voice",
+      "displayName": "Локальный голосовой ввод",
+      "description": "Распознает речь для голосового ввода bb на этом компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",
+      "icon": "Mic",
+      "category": "utilities",
+      "tags": ["voice", "speech-to-text", "whisper", "offline"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/local-voice", "ref": "main" } }
+    }
+  ]
+}

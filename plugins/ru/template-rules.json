@@ -1,0 +1,144 @@
+{
+  "Showing the first {0} changed file{1}; shown slice: {2} insertion{3}, {4} deletion{5}": {
+    "englishPluralSuffixes": ["{1}", "{3}", "{5}"]
+  },
+  "{0} repo{1} · synced {2}": {
+    "englishPluralSuffixes": ["{1}"]
+  },
+  "{0} in ~/.bb-dev whose source checkout no longer exists. Servers still running from them are stopped before removal.": {
+    "placeholderUnits": {
+      "{0}": {
+        "development instance": "экземпляров разработки",
+        "development instances": "экземпляров разработки"
+      }
+    }
+  },
+  "{0} of {1} or more across {2}. Smaller files and conversation history are kept.": {
+    "placeholderUnits": {
+      "{0}": { "file": "файлов", "files": "файлов" },
+      "{2}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "{0} of {1} or more sit in the thread storage of {2}. Deleting them keeps smaller files like reports, and conversation history isn’t affected.": {
+    "placeholderUnits": {
+      "{0}": { "file": "файлов", "files": "файлов" },
+      "{2}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "{0} removed · {1} freed": {
+    "placeholderUnits": {
+      "{0}": { "instance": "экземпляров", "instances": "экземпляров" }
+    }
+  },
+  "{0} running at the last scan {1} stopped first.": {
+    "placeholderUnits": {
+      "{0}": { "dev server": "серверов разработки", "dev servers": "серверов разработки" }
+    },
+    "placeholderChoices": {
+      "{1}": { "is": "будет", "are": "будут" }
+    }
+  },
+  "Clear stored files of any size from {0}. Pinned and running threads are skipped. Conversations and uploaded attachments are kept.": {
+    "placeholderUnits": {
+      "{0}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "Delete {0} of stored files from {1} on this machine. Conversations and uploaded attachments are kept. Pinned and running threads are skipped. This can’t be undone.": {
+    "placeholderUnits": {
+      "{1}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "Delete {0} of stored files from {1} on this machine. This includes small files. Conversations and uploaded attachments will be kept. Pinned and running threads are skipped. This can’t be undone.": {
+    "placeholderUnits": {
+      "{1}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "Delete files of {0} or more from {1}. Smaller files and conversation history will be kept. Pinned threads are skipped. This can’t be undone.": {
+    "placeholderUnits": {
+      "{1}": { "archived thread": "архивных диалогов", "archived threads": "архивных диалогов" }
+    }
+  },
+  "Remove {0} ({1})?": {
+    "placeholderUnits": {
+      "{0}": { "development instance": "экземпляр разработки", "development instances": "экземпляров разработки" }
+    }
+  },
+  "Remove {0} created outside BB ({1})?": {
+    "placeholderUnits": {
+      "{0}": { "worktree": "worktree", "worktrees": "worktree" }
+    }
+  },
+  "Used by {0} task{1} — removing it detaches them.": {
+    "englishPluralSuffixes": ["{1}"]
+  },
+  "{0} for {1}": {
+    "placeholderChoices": {
+      "{0}": { "Default shortcut": "сочетание клавиш", "Default shortcuts": "сочетания клавиш" }
+    }
+  },
+  "{0} {1} failed": {
+    "placeholderChoices": {
+      "{0}": { "Enabling": "включение", "Disabling": "отключение" }
+    }
+  },
+  "{0} environment {1}: {2}": {
+    "placeholderChoices": {
+      "{1}": { "variable": "переменная", "variables": "переменные" }
+    }
+  },
+  "{0} {1} diff": {
+    "placeholderChoices": {
+      "{0}": { "Collapse": "Свернуть", "Expand": "Развернуть" }
+    }
+  },
+  "No {0} in the tracked repos.": {
+    "placeholderChoices": {
+      "{0}": { "issues": "задач", "pull requests": "pull request" }
+    }
+  },
+  "No {0} match this filter.": {
+    "placeholderChoices": {
+      "{0}": { "issues": "задачи", "pull requests": "pull request" }
+    }
+  },
+  "{0} surface": {
+    "placeholderChoices": {
+      "{0}": { "Previous": "Предыдущая", "Next": "Следующая" }
+    }
+  },
+  "Delete {0} large {1} ({2})?": {
+    "placeholderChoices": {
+      "{1}": { "file": "файл", "files": "файлы" }
+    }
+  },
+  "{0} swatch{1}": {
+    "placeholderChoices": {
+      "{1}": { ", has a sidebar override": ", с переопределением в боковой панели" }
+    }
+  },
+  "Automation \"{0}\" requires a prompt before {1}. Edit it and add a prompt first.": {
+    "placeholderChoices": {
+      "{1}": {
+        "it can run": "её можно запустить",
+        "it can be paused": "её можно приостановить",
+        "it can be resumed": "её можно возобновить",
+        "other fields can be updated": "можно обновить другие поля"
+      }
+    }
+  },
+  "Automation \"{0}\" has invalid stored data and cannot be {1}. Delete it and recreate it.": {
+    "placeholderChoices": {
+      "{1}": {
+        "run": "запущена",
+        "paused": "приостановлена",
+        "resumed": "возобновлена",
+        "updated": "обновлена"
+      }
+    }
+  },
+  "bb cloud can't transcribe {0} audio; use WebM, Ogg, MP4, MP3, WAV, FLAC, or AAC": {
+    "placeholderChoices": {
+      "{0}": { "this": "неизвестного типа" }
+    }
+  }
+}

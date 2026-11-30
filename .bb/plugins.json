@@ -1,0 +1,11 @@
+{
+  "$schema": "https://getbb.app/schemas/plugins.schema.json",
+  "schemaVersion": 1,
+  "name": "bb-kit",
+  "plugins": [
+    { "name": "ru", "source": "./plugins/ru" },
+    { "name": "thread-tabs", "source": "./plugins/thread-tabs" },
+    { "name": "next-prompt", "source": "./plugins/next-prompt" },
+    { "name": "local-voice", "source": "./plugins/local-voice" }
+  ]
+}

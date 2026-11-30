@@ -1,0 +1,31 @@
+{
+  "name": "bb-plugin-local-voice",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.50",
+    "bbPluginSdk": ">=0.6.157"
+  },
+  "bb": {
+    "name": "Локальный голосовой ввод",
+    "description": "Распознает речь для голосового ввода bb на этом компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",
+    "branding": {
+      "icon": "Mic"
+    },
+    "server": "./server.ts",
+    "skills": []
+  },
+  "scripts": {
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "build": "bb plugin build .",
+    "test": "node --test test.mjs"
+  },
+  "private": true,
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.157",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$comment": "Состав bb-kit для агента, который ставит набор. Порядок установки – как в components. Как этим пользоваться – в INSTALL.md.",
+  "name": "bb-kit",
+  "repository": "https://github.com/ntappw/bb-kit",
+  "requires": {
+    "bb": ">=0.50",
+    "tools": [
+      {
+        "name": "git",
+        "check": "git --version",
+        "why": "bb скачивает плагины из git-репозиториев",
+        "ifMissing": { "windows": "winget install --id Git.Git -e", "macos": "xcode-select --install", "linux": "sudo apt install git" }
+      }
+    ]
+  },
+  "groups": [
+    { "id": "interface", "title": "Интерфейс bb" },
+    { "id": "agent", "title": "Возможности агентов" }
+  ],
+  "components": [
+    {
+      "id": "ru",
+      "group": "interface",
+      "title": "Русский интерфейс",
+      "summary": "Переводит меню, настройки, ленту действий агента и служебные подписи bb на русский. Команды, код и переписка не меняются.",
+      "default": true,
+      "source": "плагин ru из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin ru --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "ru@… running" }
+    },
+    {
+      "id": "thread-tabs",
+      "group": "interface",
+      "title": "Вкладки диалогов",
+      "summary": "Открытые диалоги вкладками над перепиской, как в VS Code: переключение, закрытие, перетаскивание.",
+      "default": true,
+      "source": "плагин thread-tabs из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin thread-tabs --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "thread-tabs@… running" }
+    },
+    {
+      "id": "next-prompt",
+      "group": "interface",
+      "title": "Подсказка следующего сообщения",
+      "summary": "Агент в конце ответа предлагает ваше следующее сообщение; оно показано над полем ввода, Tab вставляет его.",
+      "default": true,
+      "source": "плагин next-prompt из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin next-prompt --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "next-prompt@… running" }
+    },
+    {
+      "id": "computer-use",
+      "group": "agent",
+      "title": "Управление компьютером",
+      "summary": "Агенты работают с окнами приложений и браузером в фоне, не забирая мышь: плагин Desktop & Browser Agent и программа Cua Driver. Телеметрия Cua выключается.",
+      "default": true,
+      "needs": "Интернет при установке. Cua Driver ставится без прав администратора. На macOS нужно разрешить Accessibility и Screen Recording.",
+      "source": "плагин desktop-browser-agent из каталога bb-community (github.com/qwadrox/bb-plugin-desktop-browser-agent) и Cua Driver той версии, с которой проверен плагин (github.com/trycua)",
+      "steps": [
+        { "run": "bb plugin install desktop-browser-agent@bb-community --yes" },
+        { "run": "bb cua install --yes", "note": "Ставит проверенную с плагином версию Cua Driver. Не добавляйте --latest." },
+        { "run": "cua-driver telemetry disable", "note": "Если cua-driver нет в PATH текущей оболочки, вызовите его по пути binaryPath из bb cua status --json." },
+        { "run": "bb cua grant", "platforms": ["macos"], "note": "Откроет системные запросы доступа; подтверждает пользователь." }
+      ],
+      "verify": { "run": "bb cua status", "expect": "Cua Driver installed, daemon running" }
+    },
+    {
+      "id": "local-voice",
+      "group": "agent",
+      "title": "Локальный голосовой ввод",
+      "summary": "Распознавание речи для микрофона в поле ввода прямо на компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",
+      "default": false,
+      "needs": "uv и около 0,5 ГБ на модель распознавания. Первая загрузка модели занимает несколько минут.",
+      "source": "плагин local-voice из этого репозитория; Python и faster-whisper ставит uv",
+      "steps": [
+        {
+          "check": "uv --version",
+          "ifMissing": {
+            "windows": "winget install astral-sh.uv",
+            "macos": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+            "linux": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+          }
+        },
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin local-voice --yes" },
+        { "run": "bb settings ai-services set voice local-whisper" }
+      ],
+      "verify": { "run": "bb settings ai-services show", "expect": "voice: Локальный Whisper (small), ready; модель грузится 15-60 с после запуска плагина" }
+    }
+  ]
+}
