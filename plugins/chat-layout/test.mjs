@@ -1,5 +1,5 @@
 // 30.11.2026 Тесты CSS по настройкам: ширина, пределы, мусор в настройках, стили кода.
-// 01.12.2026 Режимы ширины ленты и плашки проекта.
+// 01.12.2026 Режимы ширины ленты и плашки проекта, ширина списка проектов.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,6 +19,9 @@ const {
   maxChatWidth,
   minProjectChipWidth,
   maxProjectChipWidth,
+  normalizeProjectMenuWidth,
+  minProjectMenuWidth,
+  maxProjectMenuWidth,
 } =
   await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
@@ -67,4 +70,16 @@ test('project chip: auto by default, standard, custom, limits', () => {
   assert.equal(normalizeProjectChipWidth(5), minProjectChipWidth);
   assert.equal(normalizeProjectChipWidth(99999), maxProjectChipWidth);
   assert.equal(normalizeWidthMode('x', 'auto'), 'auto');
+});
+
+const menu = /\.bg-popover\.w-52:has\(\[cmdk-root\]\) \{ width: ([^;]+) !important;/;
+
+test('project menu: auto by default, standard, custom, limits', () => {
+  assert.equal(buildCss({}).match(menu)[1], 'max-content');
+  assert.match(buildCss({}), /max-width: min\(40rem, var\(--radix-popover-content-available-width, 100vw\)\) !important/);
+  assert.doesNotMatch(buildCss({ projectMenuMode: 'standard' }), menu);
+  assert.equal(buildCss({ projectMenuMode: 'custom', projectMenuWidth: 420 }).match(menu)[1], '420px');
+  assert.equal(buildCss({ projectMenuMode: 'custom', projectMenuWidth: 0 }).match(menu)[1], 'max-content');
+  assert.equal(normalizeProjectMenuWidth(5), minProjectMenuWidth);
+  assert.equal(normalizeProjectMenuWidth(99999), maxProjectMenuWidth);
 });

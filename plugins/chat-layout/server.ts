@@ -6,13 +6,18 @@ import {
   defaultChatWidthMode,
   defaultProjectChipMode,
   defaultProjectChipWidth,
+  defaultProjectMenuMode,
+  defaultProjectMenuWidth,
   inlineCodeLabels,
   inlineCodeStyles,
   maxChatWidth,
   maxProjectChipWidth,
+  maxProjectMenuWidth,
   minChatWidth,
   minProjectChipWidth,
+  minProjectMenuWidth,
   projectChipModeLabels,
+  projectMenuModeLabels,
   widthModes,
 } from './styles';
 
@@ -26,6 +31,7 @@ function widthSchema(min: number, max: number) {
 
 // 30.11.2026 Настройки плагина: видны в Settings и меняются командой bb plugin config chat-layout set.
 // 01.12.2026 Режимы ширины ленты и плашки проекта: автоматически, как в bb, своя ширина.
+// 01.12.2026 Ширина выпадающего списка проектов.
 export default function plugin(bb: BbPluginApi) {
   bb.settings.define({
     chatWidthMode: {
@@ -59,6 +65,23 @@ export default function plugin(bb: BbPluginApi) {
       description: `Для режима «Своя ширина». От ${minProjectChipWidth} до ${maxProjectChipWidth}, 0 - без ограничения.`,
       experimental_schema: widthSchema(minProjectChipWidth, maxProjectChipWidth),
       default: defaultProjectChipWidth,
+    },
+    projectMenuMode: {
+      type: 'select',
+      label: 'Ширина списка проектов',
+      description:
+        'Выпадающий список у плашки проекта на экране нового треда. bb делает его шириной 208 px. ' +
+        '«Автоматически» - по самому длинному имени, но не шире 40rem и края окна.',
+      options: [...widthModes],
+      experimental_optionLabels: projectMenuModeLabels,
+      default: defaultProjectMenuMode,
+    },
+    projectMenuWidth: {
+      type: 'number',
+      label: 'Своя ширина списка проектов, px',
+      description: `Для режима «Своя ширина». От ${minProjectMenuWidth} до ${maxProjectMenuWidth}, 0 - по самому длинному имени.`,
+      experimental_schema: widthSchema(minProjectMenuWidth, maxProjectMenuWidth),
+      default: defaultProjectMenuWidth,
     },
     inlineCode: {
       type: 'select',
