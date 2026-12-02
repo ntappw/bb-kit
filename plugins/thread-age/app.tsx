@@ -1,6 +1,7 @@
-// 02.12.2026 Давность треда в строке списка bb: бледное «5м» справа от названия, как в списке сессий Claude Code.
+// 02.12.2026 Давность треда в строке списка bb: бледное «5м» справа, как в списке сессий Claude Code.
 // bb не дает места справа в строке, поэтому подпись вставляется в разметку его списка тредов. Данные – живые,
-// из experimental_useSidebarThreads; разметка – как в списке bb 0.50 (a[data-sidebar-thread-id], .bb-thread-title).
+// из experimental_useSidebarThreads; разметка – как в списке bb 0.50 (a[data-sidebar-thread-id],
+// [data-sidebar-thread-trailing], .bb-sidebar-hover-actions-fade).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { definePluginApp, experimental_useSidebarThreads } from '@get-bb/plugin-sdk/app';
 import { ageLabel, type AgeLabel } from './age';
@@ -8,13 +9,17 @@ import { ageLabel, type AgeLabel } from './age';
 const attr = 'data-thread-age';
 const tickMs = 30 * 1000;
 
-// 02.12.2026 При наведении bb показывает справа кнопки действий поверх конца строки – подпись прячем,
-// но место оставляем, чтобы название не прыгало.
+// 02.12.2026 Подпись – в ячейке индикатора bb справа (28 px, там крутится индикатор работы, точка непрочитанного,
+// карандаш черновика): название не сужается. Если в ячейке есть индикатор, подписи нет. При наведении bb
+// показывает там кнопки действий – подпись прячем.
 const css = `
 [${attr}] {
-  flex: none;
-  margin-left: auto;
-  padding-left: 6px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 3px;
+  display: flex;
+  align-items: center;
   font-size: 11px;
   line-height: 1;
   opacity: 0.7;
@@ -22,17 +27,21 @@ const css = `
   white-space: nowrap;
   pointer-events: none;
 }
+.bb-sidebar-hover-actions-fade:not(:empty) ~ [${attr}] { display: none; }
 .group\\/thread-row:hover [${attr}],
 .group\\/thread-row:focus-within [${attr}] { visibility: hidden; }
 `;
 
 function decorate(labels: ReadonlyMap<string, AgeLabel | null>) {
   for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[data-sidebar-thread-id]')) {
-    // 02.12.2026 Строка: ссылка-подложка, рядом линия с иконкой и названием; подпись – последним элементом линии.
-    const title = anchor.parentElement?.querySelector('.bb-thread-title');
-    const line = title?.parentElement;
-    if (!line) continue;
-    let badge = line.querySelector<HTMLElement>(`:scope > [${attr}]`);
+    // 02.12.2026 Строка треда: ссылка-подложка с названием слева, справа [data-sidebar-thread-trailing] с ячейкой,
+    // в которой слой индикатора (.bb-sidebar-hover-actions-fade) и кнопки действий. Подпись – последней в ячейке.
+    const cell = anchor
+      .closest('.group\\/thread-row')
+      ?.querySelector('[data-sidebar-thread-trailing] .bb-sidebar-hover-actions-fade')
+      ?.parentElement;
+    if (!cell) continue;
+    let badge = cell.querySelector<HTMLElement>(`:scope > [${attr}]`);
     const label = labels.get(anchor.dataset.sidebarThreadId ?? '') ?? null;
     if (!label) {
       badge?.remove();
@@ -42,9 +51,9 @@ function decorate(labels: ReadonlyMap<string, AgeLabel | null>) {
       badge = document.createElement('span');
       badge.setAttribute(attr, '');
       badge.className = 'text-muted-foreground';
-      line.append(badge);
-    } else if (badge !== line.lastElementChild) {
-      line.append(badge);
+      cell.append(badge);
+    } else if (badge !== cell.lastElementChild) {
+      cell.append(badge);
     }
     if (badge.textContent !== label.text) badge.textContent = label.text;
     if (badge.title !== label.title) badge.title = label.title;
