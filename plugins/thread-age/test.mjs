@@ -24,7 +24,9 @@ test('short age: minutes, hours, days, months, years', () => {
   assert.equal(formatAge(day), '1д');
   assert.equal(formatAge(29 * day), '29д');
   assert.equal(formatAge(30 * day), '1мес');
-  assert.equal(formatAge(364 * day), '12мес');
+  assert.equal(formatAge(61 * day), '2мес');
+  assert.equal(formatAge(100 * day), '3мес');
+  assert.equal(formatAge(364 * day), '11мес');
   assert.equal(formatAge(365 * day), '1г');
   assert.equal(formatAge(-5000), '<1м');
 });

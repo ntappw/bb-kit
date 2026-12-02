@@ -32,7 +32,8 @@ export function formatAge(elapsedMs: number): string {
   if (elapsed < day) return `${Math.floor(elapsed / hour)}ч`;
   const days = Math.floor(elapsed / day);
   if (days < 30) return `${days}д`;
-  if (days < 365) return `${Math.floor(days / 30)}мес`;
+  // 02.12.2026 Полные месяцы по средней длине (30,44 дня): 360 дней – еще «11мес», а не «12мес» перед «1г».
+  if (days < 365) return `${Math.max(1, Math.floor(days / 30.44))}мес`;
   return `${Math.floor(days / 365)}г`;
 }
 
