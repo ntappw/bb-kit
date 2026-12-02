@@ -86,10 +86,10 @@
       "id": "local-voice",
       "group": "agent",
       "title": "Локальный голосовой ввод",
-      "summary": "Распознавание речи для микрофона в поле ввода прямо на компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",
+      "summary": "Распознавание речи для микрофона в поле ввода прямо на компьютере, без аккаунтов и без отправки звука в интернет. Две модели на выбор: GigaAM-v4 (точнее для русского, ставится по умолчанию) и Whisper small (легче).",
       "default": false,
-      "needs": "uv и около 0,5 ГБ на модель распознавания. Первая загрузка модели занимает несколько минут.",
-      "source": "плагин local-voice из этого репозитория; Python и faster-whisper ставит uv",
+      "needs": "uv; для GigaAM-v4 около 1 ГБ на диске и 1,6 ГБ памяти, для Whisper small около 0,5 ГБ. Первая загрузка модели занимает от 20 с до нескольких минут.",
+      "source": "плагин local-voice из этого репозитория; Python, PyTorch и GigaAM (или faster-whisper) ставит uv",
       "steps": [
         {
           "check": "uv --version",
@@ -100,9 +100,9 @@
           }
         },
         { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin local-voice --yes" },
-        { "run": "bb settings ai-services set voice local-whisper" }
+        { "run": "bb settings ai-services set voice local-gigaam" }
       ],
-      "verify": { "run": "bb settings ai-services show", "expect": "voice: Локальный Whisper (small), ready; модель грузится 15-60 с после запуска плагина" }
+      "verify": { "run": "bb settings ai-services show", "expect": "voice: Локальный GigaAM-v4, ready; первый запуск скачивает около 0,8 ГБ, дальше модель грузится за несколько секунд. Модель меняется командой bb settings ai-services set voice local-whisper" }
     }
   ]
 }

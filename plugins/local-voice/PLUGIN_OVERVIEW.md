@@ -1,21 +1,23 @@
-Keep a todo list beside the work it belongs to, in the sidebar and in
-your agent threads.
+Распознавание речи для микрофона в поле ввода bb прямо на этом компьютере:
+без аккаунтов и без отправки звука в интернет.
 
-## What you get
+## Что дает
 
-- An **Example todos** page in the left sidebar that adds, completes, and
-  removes todos.
-- A `bb local-voice` command that does the same from a terminal.
-- Live updates, so a change made in one place reaches every open page at once.
+Два сервиса голосового ввода на выбор в Settings → AI services → Voice input:
 
-## How it works
+- **Локальный GigaAM-v4** (`local-gigaam`) – модель GigaAM-v4 от Сбера. Лучше
+  всего для русского: знаки препинания, «ё», английские слова в русской речи.
+  Занимает около 1,6 ГБ памяти.
+- **Локальный Whisper (small)** (`local-whisper`) – faster-whisper `small`.
+  Легче (около 0,5 ГБ), но заметно чаще ошибается в русском.
 
-The todos live in this plugin's own storage on the BB server, one list per
-installation. Nothing leaves the machine, and the plugin needs no account, API
-key, or external service.
+## Как работает
 
-## For agents
+Плагин запускает через `uv` процесс Python и держит в памяти только выбранную
+модель, потому что bb ждет распознавание не дольше 10 с. Первый запуск
+скачивает модель и пакеты (0,5-1 ГБ).
 
-The bundled skill tells an agent to read the list with `bb local-voice list`, add
-one todo at a time with `bb local-voice add`, and close finished work with
-`bb local-voice done`.
+## Что нужно
+
+`uv` (`winget install astral-sh.uv` на Windows). GigaAM-v4 работает на Windows,
+Linux и macOS 14+ на Apple Silicon.

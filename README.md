@@ -11,7 +11,7 @@
 | Подсказка следующего сообщения (`next-prompt`) | Агент в конце ответа предлагает ваше следующее сообщение, Tab вставляет его в поле ввода. | да | – |
 | Внешний вид (`chat-layout`) | Раздвигает ленту диалога шире 760 px, показывает имя проекта под полем ввода целиком и делает вставки кода в тексте ответов заметнее. Ширина и стиль меняются в настройках плагина. | нет | – |
 | Управление компьютером | Агенты работают с окнами приложений и браузером в фоне: плагин [Desktop & Browser Agent](https://github.com/qwadrox/bb-plugin-desktop-browser-agent) из каталога bb-community и Cua Driver. Телеметрия Cua выключается. | да | интернет при установке; на macOS – доступ к Accessibility и Screen Recording |
-| Локальный голосовой ввод (`local-voice`) | Распознавание речи для микрофона bb на самом компьютере (faster-whisper), без отправки звука в интернет. | нет | [uv](https://docs.astral.sh/uv/) и около 0,5 ГБ на модель |
+| Локальный голосовой ввод (`local-voice`) | Распознавание речи для микрофона bb на самом компьютере, без отправки звука в интернет. Две модели на выбор: GigaAM-v4 от Сбера (точнее для русского) и Whisper small (легче). | нет | [uv](https://docs.astral.sh/uv/); для GigaAM-v4 около 1 ГБ на диске и 1,6 ГБ памяти, для Whisper около 0,5 ГБ |
 
 Нужен bb 0.50 или новее и git.
 
@@ -46,7 +46,7 @@ cua-driver telemetry disable
 
 ```sh
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin local-voice --yes
-bb settings ai-services set voice local-whisper
+bb settings ai-services set voice local-gigaam    # или local-whisper
 ```
 
 Плагины этого репозитория можно ставить и из магазина bb. Подключите каталог командой `bb marketplace add git:https://github.com/ntappw/bb-kit.git@main`, после этого они появятся в разделе плагинов.
