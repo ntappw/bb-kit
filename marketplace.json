@@ -46,6 +46,16 @@
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/chat-layout", "ref": "main" } }
     },
     {
+      "id": "thread-age",
+      "displayName": "Давность тредов",
+      "description": "Показывает в списке тредов, сколько времени прошло с последней активности: бледное «5м», «3ч», «2д» справа, на месте индикатора bb.",
+      "icon": "Clock",
+      "category": "thread-management",
+      "tags": ["sidebar", "threads", "time"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/thread-age", "ref": "main" } }
+    },
+    {
       "id": "local-voice",
       "displayName": "Локальный голосовой ввод",
       "description": "Распознает речь для голосового ввода bb на этом компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",

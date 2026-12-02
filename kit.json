@@ -67,6 +67,18 @@
       "verify": { "run": "bb plugin list", "expect": "chat-layout@… running" }
     },
     {
+      "id": "thread-age",
+      "group": "interface",
+      "title": "Давность тредов",
+      "summary": "В списке тредов справа, на месте индикатора bb, бледное «5м», «3ч», «2д»: сколько прошло с последней активности, как в Claude Code. Точное время – в подсказке.",
+      "default": false,
+      "source": "плагин thread-age из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin thread-age --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "thread-age@… running" }
+    },
+    {
       "id": "computer-use",
       "group": "agent",
       "title": "Управление компьютером",
