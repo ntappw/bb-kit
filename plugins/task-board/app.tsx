@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICONS } from "./icons";
 import { ReportPage } from "./report-page";
 
 const CARD_MIME = "application/x-bb-task-board-card";
@@ -317,23 +318,23 @@ function ColumnEditor({
             />
             <Button type="button" variant="ghost" size="icon" className="size-8"
               aria-label="Выше" onClick={() => move(index, -1)}>
-              <Icon name="ArrowUp" className="size-4" />
+              <Icon name="task-board.up" className="size-4" />
             </Button>
             <Button type="button" variant="ghost" size="icon" className="size-8"
               aria-label="Ниже" onClick={() => move(index, 1)}>
-              <Icon name="ArrowDown" className="size-4" />
+              <Icon name="task-board.down" className="size-4" />
             </Button>
             <Button type="button" variant="ghost" size="icon" className="size-8"
               aria-label="Удалить колонку"
               onClick={() => setDraft((rows) => rows.filter((_, i) => i !== index))}>
-              <Icon name="Trash2" className="size-4" />
+              <Icon name="task-board.trash" className="size-4" />
             </Button>
           </div>
         ))}
       </div>
       <div className="mt-3 flex items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => void add()}>
-          <Icon name="Plus" className="size-4" />
+          <Icon name="task-board.plus" className="size-4" />
           Колонка
         </Button>
         <span className="flex-1" />
@@ -505,7 +506,7 @@ function BoardPage() {
         />
         <span className="flex-1" />
         <Button variant="ghost" size="sm" onClick={refetch} aria-label="Обновить">
-          <Icon name="RefreshCw" className="size-4" />
+          <Icon name="task-board.refresh" className="size-4" />
         </Button>
         <Button
           variant="outline"
@@ -516,7 +517,7 @@ function BoardPage() {
           className={cn(archiveOver && "ring-2 ring-primary bg-state-hover")}
           {...archiveDropProps}
         >
-          <Icon name="Archive" className="size-4" />
+          <Icon name="task-board.archive" className="size-4" />
           Архив
           <span className="text-xs text-muted-foreground">{archivedCount}</span>
         </Button>
@@ -526,7 +527,7 @@ function BoardPage() {
           aria-pressed={editing}
           onClick={() => setEditing((value) => !value)}
         >
-          <Icon name="Columns3" className="size-4" />
+          <Icon name="task-board.board" className="size-4" />
           Колонки
         </Button>
       </div>
@@ -609,17 +610,18 @@ function BoardPage() {
 }
 
 export default definePluginApp((app) => {
+  for (const [name, component] of Object.entries(ICONS)) app.experimental_icons.register({ name, component });
   app.slots.navPanel({
     id: "board",
     title: "Задачи",
-    icon: "Columns3",
+    icon: "task-board.board",
     path: "board",
     component: BoardPage,
   });
   app.slots.navPanel({
     id: "report",
     title: "Отчёт за день",
-    icon: "ClipboardList",
+    icon: "task-board.report",
     path: "report",
     component: ReportPage,
   });

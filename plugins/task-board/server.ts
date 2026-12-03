@@ -104,6 +104,8 @@ const reportStateSchema = z.object({
   engine: z.string(),
   workMinutes: z.number(),
   distribute: z.boolean(),
+  /** Свои указания агенту, который пишет описания. */
+  instructions: z.string(),
 });
 export type ReportState = z.infer<typeof reportStateSchema>;
 
@@ -148,6 +150,10 @@ export const rpcContract = defineRpcContract({
   },
   report_remove_row: {
     input: z.object({ day: daySchema, key: z.string().max(4000) }),
+    output: reportStateSchema,
+  },
+  report_instructions: {
+    input: z.object({ day: daySchema, instructions: z.string().max(4000) }),
     output: reportStateSchema,
   },
   report_work: {
@@ -433,6 +439,7 @@ export default async function plugin(bb: BbPluginApi) {
       engine: engineText(s.reportEngine, s.reportModel.trim()),
       workMinutes: parseWorkTime(s.workTime) || WORK_MINUTES,
       distribute: s.distribute,
+      instructions: s.reportInstructions,
     };
   }
 
@@ -554,6 +561,11 @@ export default async function plugin(bb: BbPluginApi) {
         report.rows = report.rows.filter((r) => r.key !== key);
         respread(report);
       }),
+    report_instructions: async ({ day, instructions }) => {
+      await settings.experimental_set({ reportInstructions: instructions.replace(/\r\n/g, "\n").trim() });
+      changed(day);
+      return reportState(day);
+    },
     report_work: ({ day, workMinutes, distribute }) =>
       updateReport(day, (report) => {
         report.workMinutes = workMinutesValue(workMinutes) || WORK_MINUTES;

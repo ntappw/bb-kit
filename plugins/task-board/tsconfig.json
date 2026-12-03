@@ -25,6 +25,7 @@
     "server.ts",
     "app.tsx",
     "report-page.tsx",
+    "icons.tsx",
     "core",
     "components",
     "lib",

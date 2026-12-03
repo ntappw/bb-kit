@@ -127,11 +127,11 @@ function RowView({
           {row.link ? (
             web ? (
               <a href={row.link} target="_blank" rel="noreferrer" title={row.link} className="shrink-0 text-muted-foreground hover:text-foreground">
-                <Icon name="ExternalLink" className="size-3.5" />
+                <Icon name="task-board.external" className="size-3.5" />
               </a>
             ) : (
               <span title={row.link} className="shrink-0 text-muted-foreground">
-                <Icon name="Link" className="size-3.5" />
+                <Icon name="task-board.link" className="size-3.5" />
               </span>
             )
           ) : null}
@@ -175,14 +175,81 @@ function RowView({
       <td className="whitespace-nowrap py-1 text-right">
         <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Копировать строку для таблицы" onClick={onCopy}>
-            <Icon name={copied ? "Check" : "Copy"} className="size-3.5" />
+            <Icon name={copied ? "task-board.check" : "task-board.copy"} className="size-3.5" />
           </Button>
           <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Убрать строку из отчёта" onClick={onRemove}>
-            <Icon name="Trash2" className="size-3.5" />
+            <Icon name="task-board.trash" className="size-3.5" />
           </Button>
         </span>
       </td>
     </tr>
+  );
+}
+
+function InstructionsPanel({
+  value,
+  onSave,
+}: {
+  value: string;
+  onSave: (instructions: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(value);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!open) setText(value);
+  }, [value, open]);
+  const dirty = text.trim() !== value.trim();
+  const first = value.trim().split("\n")[0] ?? "";
+  return (
+    <div className="mb-2 rounded-lg border border-border">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-state-hover"
+      >
+        <Icon name="task-board.prompt" className="size-4 shrink-0 text-muted-foreground" />
+        <span className="shrink-0 font-medium">Указания агенту</span>
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          {open ? "" : value.trim() ? first : "не заданы - отчёт как обычно"}
+        </span>
+        <Icon name={open ? "task-board.prev" : "task-board.next"} className={cn("size-4 shrink-0 text-muted-foreground", open && "-rotate-90", !open && "rotate-90")} />
+      </button>
+      {open ? (
+        <div className="border-t border-border px-3 pb-3 pt-2">
+          <p className="mb-2 text-xs text-muted-foreground">
+            Что учесть агенту, который пишет отчёт: о чём не писать, как формулировать, какую строку добавить.
+            Например: «Последней строкой добавляй 5 минут с текстом „Записаны трудозатраты по итогам дня
+            dd.MM.yyyy.“» - дату агент подставит сам, у такой строки своё время. Действует со следующей сборки.
+          </p>
+          <textarea
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            rows={4}
+            placeholder="Например: не включай в отчёт выгрузку и загрузку баз"
+            className="w-full resize-y rounded-md border border-input bg-transparent px-2 py-1 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+          <div className="mt-2 flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={!dirty || saving}
+              onClick={() => {
+                setSaving(true);
+                void onSave(text).finally(() => setSaving(false));
+              }}
+            >
+              Сохранить
+            </Button>
+            {dirty ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setText(value)}>
+                Отменить
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -234,7 +301,7 @@ export function ReportPage() {
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2 pt-3">
         <Button type="button" variant="ghost" size="icon" className="size-8" aria-label="Предыдущий день" onClick={() => setDay(shiftDay(day, -1))}>
-          <Icon name="ChevronLeft" className="size-4" />
+          <Icon name="task-board.prev" className="size-4" />
         </Button>
         <Input
           type="date"
@@ -246,7 +313,7 @@ export function ReportPage() {
           className="h-8 w-40"
         />
         <Button type="button" variant="ghost" size="icon" className="size-8" aria-label="Следующий день" disabled={day >= today} onClick={() => setDay(shiftDay(day, 1))}>
-          <Icon name="ChevronRight" className="size-4" />
+          <Icon name="task-board.next" className="size-4" />
         </Button>
         {day !== today ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setDay(today)}>
@@ -256,21 +323,21 @@ export function ReportPage() {
         <span className="flex-1" />
         {state?.building ? (
           <Button type="button" variant="outline" size="sm" aria-label="Отменить сборку" onClick={cancel}>
-            <Icon name="RefreshCw" className="size-4 animate-spin" />
+            <Icon name="task-board.refresh" className="size-4 animate-spin" />
             Собирается{state.startedAt ? ` с ${hm(state.startedAt)}` : ""}… Отменить
           </Button>
         ) : (
           <Button type="button" size="sm" disabled={state === null} onClick={build}>
-            <Icon name="RefreshCw" className="size-4" />
+            <Icon name="task-board.refresh" className="size-4" />
             {report ? "Пересобрать" : "Собрать"}
           </Button>
         )}
         <Button type="button" variant="outline" size="sm" disabled={!rows.length} aria-label="Копировать для Excel и других таблиц" onClick={() => report && copy("tsv", toTsv(report))}>
-          <Icon name={copied === "tsv" ? "Check" : "Table"} className="size-4" />
+          <Icon name={copied === "tsv" ? "task-board.check" : "task-board.table"} className="size-4" />
           Для таблицы
         </Button>
         <Button type="button" variant="outline" size="sm" disabled={!rows.length} aria-label="Копировать таблицей Markdown" onClick={() => report && copy("md", toMarkdown(report))}>
-          <Icon name={copied === "md" ? "Check" : "Copy"} className="size-4" />
+          <Icon name={copied === "md" ? "task-board.check" : "task-board.copy"} className="size-4" />
           Markdown
         </Button>
       </div>
@@ -303,6 +370,14 @@ export function ReportPage() {
       </div>
 
       <div className="shrink-0 px-4">
+        {state ? (
+          <InstructionsPanel
+            value={state.instructions}
+            onSave={(instructions) =>
+              rpc.call("report_instructions", { day, instructions }).then(setState, (cause: unknown) => setError(errorText(cause)))
+            }
+          />
+        ) : null}
         {error ?? state?.error ? (
           <p role="alert" className="mb-2 text-sm text-destructive">
             {error ?? state?.error}
