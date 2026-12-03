@@ -8,6 +8,7 @@
     { "name": "next-prompt", "source": "./plugins/next-prompt" },
     { "name": "chat-layout", "source": "./plugins/chat-layout" },
     { "name": "thread-age", "source": "./plugins/thread-age" },
-    { "name": "local-voice", "source": "./plugins/local-voice" }
+    { "name": "local-voice", "source": "./plugins/local-voice" },
+    { "name": "task-board", "source": "./plugins/task-board" }
   ]
 }

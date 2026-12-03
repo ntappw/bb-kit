@@ -115,6 +115,19 @@
         { "run": "bb settings ai-services set voice local-gigaam" }
       ],
       "verify": { "run": "bb settings ai-services show", "expect": "voice: Локальный GigaAM-v4, ready; первый запуск скачивает около 0,8 ГБ, дальше модель грузится за несколько секунд. Модель меняется командой bb settings ai-services set voice local-whisper" }
+    },
+    {
+      "id": "task-board",
+      "group": "agent",
+      "title": "Задачи и отчёт за день",
+      "summary": "Канбан по Markdown-файлам задач и отчёт за день: что агенты сделали по каждой задаче и проекту и сколько это заняло, для табеля. Файлы задач агенты ведут сами по скиллу плагина.",
+      "default": false,
+      "needs": "для описаний в отчёте - Claude Code или Codex на этом компьютере; без них описания берутся из файлов задач",
+      "source": "плагин task-board из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-board --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "task-board@… running" }
     }
   ]
 }

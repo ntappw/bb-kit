@@ -64,6 +64,16 @@
       "tags": ["voice", "speech-to-text", "gigaam", "whisper", "offline"],
       "author": { "name": "ntappw", "github": "ntappw" },
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/local-voice", "ref": "main" } }
+    },
+    {
+      "id": "task-board",
+      "displayName": "Задачи и отчёт за день",
+      "description": "Канбан по Markdown-файлам задач и отчёт за день по истории тредов: что агенты сделали по каждой задаче и проекту и сколько это заняло, для табеля.",
+      "icon": "Columns3",
+      "category": "utilities",
+      "tags": ["kanban", "tasks", "timesheet", "daily-report", "markdown"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/task-board", "ref": "main" } }
     }
   ]
 }
