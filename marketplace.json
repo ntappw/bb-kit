@@ -58,10 +58,10 @@
     {
       "id": "local-voice",
       "displayName": "Локальный голосовой ввод",
-      "description": "Распознает речь для голосового ввода bb на этом компьютере (faster-whisper), без аккаунтов и без отправки звука в интернет.",
+      "description": "Распознает речь для голосового ввода bb на этом компьютере (GigaAM-v4 или Whisper на выбор), без аккаунтов и без отправки звука в интернет.",
       "icon": "Mic",
       "category": "utilities",
-      "tags": ["voice", "speech-to-text", "whisper", "offline"],
+      "tags": ["voice", "speech-to-text", "gigaam", "whisper", "offline"],
       "author": { "name": "ntappw", "github": "ntappw" },
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/local-voice", "ref": "main" } }
     }

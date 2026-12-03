@@ -16,6 +16,6 @@
   },
   "include": [
     "server.ts",
-    "whisper-worker.ts"
+    "worker.ts"
   ]
 }
