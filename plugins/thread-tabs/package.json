@@ -10,7 +10,7 @@
     "name": "Вкладки диалогов",
     "description": "Открытые диалоги вкладками над перепиской, как вкладки редактора в VS Code: переключение, закрытие, перетаскивание.",
     "branding": {
-      "icon": "PanelTop"
+      "icon": "./icons/panel-top.svg"
     },
     "server": "./server.ts",
     "app": "./app.tsx",
