@@ -174,7 +174,7 @@ function RowView({
       ) : null}
       <td className="whitespace-nowrap py-1 text-right">
         <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Копировать строку для таблицы" onClick={onCopy}>
+          <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Копировать текст трудозатрат" onClick={onCopy}>
             <Icon name={copied ? "task-board.check" : "task-board.copy"} className="size-3.5" />
           </Button>
           <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Убрать строку из отчёта" onClick={onRemove}>
@@ -411,7 +411,7 @@ export function ReportPage() {
                   row={row}
                   distribute={distribute}
                   copied={copied === row.key}
-                  onCopy={() => report && copy(row.key, toTsv({ ...report, rows: [row] }, false))}
+                  onCopy={() => copy(row.key, row.summary.replace(/\s+/g, " ").trim())}
                   onSave={(summary) => act(rpc.call("report_edit", { day, key: row.key, summary }))}
                   onRemove={() => act(rpc.call("report_remove_row", { day, key: row.key }))}
                 />
