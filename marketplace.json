@@ -74,6 +74,16 @@
       "tags": ["kanban", "tasks", "timesheet", "daily-report", "markdown"],
       "author": { "name": "ntappw", "github": "ntappw" },
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/task-board", "ref": "main" } }
+    },
+    {
+      "id": "telegram-notify",
+      "displayName": "Уведомления в Telegram",
+      "description": "Пишет в Telegram, когда агент в bb закончил, задал вопрос, ждёт разрешения или упал с ошибкой. Если вы за компьютером и сами видите тред, не пишет.",
+      "icon": "Sent",
+      "category": "utilities",
+      "tags": ["telegram", "notifications"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/telegram-notify", "ref": "main" } }
     }
   ]
 }

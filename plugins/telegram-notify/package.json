@@ -1,0 +1,35 @@
+{
+  "name": "bb-plugin-telegram-notify",
+  "version": "0.1.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin"
+  ],
+  "engines": {
+    "bb": ">=0.51",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "Уведомления в Telegram",
+    "description": "Пишет в Telegram, когда агент в bb закончил, задал вопрос, ждёт разрешения или упал с ошибкой. Если вы за компьютером и сами увидели тред, сообщение не отправляется.",
+    "branding": {
+      "icon": "./icons/send.svg"
+    },
+    "server": "./server.ts",
+    "skills": []
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "build": "bb plugin build ."
+  },
+  "private": true,
+  "license": "MIT"
+}

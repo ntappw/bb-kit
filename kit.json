@@ -128,6 +128,20 @@
         { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-board --yes" }
       ],
       "verify": { "run": "bb plugin list", "expect": "task-board@… running" }
+    },
+    {
+      "id": "telegram-notify",
+      "group": "agent",
+      "title": "Уведомления в Telegram",
+      "summary": "Сообщение в Telegram, когда агент закончил, задал вопрос, ждёт разрешения или упал с ошибкой. Если вы за компьютером (за пару минут открыли тред или что-то делали в bb), сообщение не уходит.",
+      "default": false,
+      "needs": "бот Telegram (токен от @BotFather) и ваш chat id",
+      "source": "плагин telegram-notify из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin telegram-notify --yes" },
+        { "note": "Токен бота и chat id пользователь вводит сам: bb plugin config telegram-notify set botToken <токен> и bb plugin config telegram-notify set chatId <chat id>. Как их получить - в plugins/telegram-notify/README.md." }
+      ],
+      "verify": { "run": "bb telegram-notify test", "expect": "Отправлено. - и пробное сообщение в Telegram" }
     }
   ]
 }

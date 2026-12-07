@@ -1,6 +1,6 @@
 # bb-kit
 
-Плагины и настройки рабочей среды для [bb](https://getbb.app): русский интерфейс, вкладки диалогов, подсказка следующего сообщения, настройка внешнего вида, управление компьютером, локальный голосовой ввод, канбан задач с отчётом за день. Ставится выборочно: дайте агенту ссылку на репозиторий, и он предложит список компонентов.
+Плагины и настройки рабочей среды для [bb](https://getbb.app): русский интерфейс, вкладки диалогов, подсказка следующего сообщения, настройка внешнего вида, управление компьютером, локальный голосовой ввод, канбан задач с отчётом за день, уведомления в Telegram. Ставится выборочно: дайте агенту ссылку на репозиторий, и он предложит список компонентов.
 
 ## Что внутри
 
@@ -14,6 +14,7 @@
 | Управление компьютером | Агенты работают с окнами приложений и браузером в фоне: плагин [Desktop & Browser Agent](https://github.com/qwadrox/bb-plugin-desktop-browser-agent) из каталога bb-community и Cua Driver. Телеметрия Cua выключается. | да | интернет при установке; на macOS – доступ к Accessibility и Screen Recording |
 | Локальный голосовой ввод (`local-voice`) | Распознавание речи для микрофона bb на самом компьютере, без отправки звука в интернет. Две модели на выбор: GigaAM-v4 от Сбера (точнее для русского) и Whisper small (легче). | нет | [uv](https://docs.astral.sh/uv/); для GigaAM-v4 около 1 ГБ на диске и 1,6 ГБ памяти, для Whisper около 0,5 ГБ |
 | Задачи и отчёт за день (`task-board`) | Канбан по Markdown-файлам задач и отчёт за день: что агенты сделали по каждой задаче и проекту и сколько это заняло, для табеля. Файлы задач агенты ведут сами по скиллу плагина. | нет | для описаний в отчёте - Claude Code или Codex |
+| Уведомления в Telegram (`telegram-notify`) | Сообщение в Telegram, когда агент закончил, задал вопрос, ждёт разрешения или упал с ошибкой. Если вы за компьютером и сами видите тред, не пишет. | нет | бот Telegram и chat id ([как настроить](plugins/telegram-notify/README.md)) |
 
 Нужен bb 0.50 или новее и git.
 
@@ -36,6 +37,7 @@ bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin next-pr
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin chat-layout --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin thread-age --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-board --yes
+bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin telegram-notify --yes
 ```
 
 Управление компьютером:
