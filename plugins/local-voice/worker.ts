@@ -144,11 +144,15 @@ export function engineByService(serviceId: string): Engine | undefined {
 }
 
 // 02.12.2026 Аргументы uv run: пакеты модели, на Linux – индекс PyTorch для процессора.
+// 11.12.2026 В индексе PyTorch лежат и packaging, setuptools, но старых версий: при обычной стратегии uv берет их
+// оттуда, и GigaAM не собирается из исходников («Cannot import packaging.licenses»), если колеса нет в кэше uv.
+// unsafe-best-match берет лучшую версию из обоих индексов; torch 2.15.0+cpu старше 2.15.0 с PyPI - остается
+// сборка для процессора.
 export function uvArgs(engine: Engine, script: string, cacheDir: string, threads: number, platform = process.platform): string[] {
   return [
     'run', '--no-project', '--python', '3.12',
     ...engine.packages.flatMap(name => ['--with', name]),
-    ...(engine.cpuTorchOnLinux && platform === 'linux' ? ['--index', pytorchCpuIndex] : []),
+    ...(engine.cpuTorchOnLinux && platform === 'linux' ? ['--index', pytorchCpuIndex, '--index-strategy', 'unsafe-best-match'] : []),
     'python', '-I', script, engine.model, String(threads), cacheDir,
   ];
 }

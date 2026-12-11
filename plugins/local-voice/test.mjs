@@ -49,7 +49,9 @@ test('uv arguments pin GigaAM and pick CPU torch on Linux', () => {
   const linux = uvArgs(engines.gigaam, 'w.py', 'cache', 4, 'linux');
   const windows = uvArgs(engines.gigaam, 'w.py', 'cache', 4, 'win32');
   assert.ok(linux.includes('--index'));
+  assert.equal(linux[linux.indexOf('--index-strategy') + 1], 'unsafe-best-match');
   assert.ok(!windows.includes('--index'));
+  assert.ok(!windows.includes('--index-strategy'));
   assert.ok(windows.some(arg => /GigaAM\/archive\/[0-9a-f]{40}\.zip$/.test(arg)));
   assert.deepEqual(windows.slice(-6), ['python', '-I', 'w.py', 'v4_rnnt', '4', 'cache']);
   assert.ok(!uvArgs(engines.whisper, 'w.py', 'cache', 4, 'linux').includes('--index'));
