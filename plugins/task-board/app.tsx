@@ -1,5 +1,5 @@
 // Task Board - фронтенд: канбан задач и отчёт за день, обе страницы - в левой
-// панели bb.
+// панели bb, и пункт «Упомянуть задачу» в меню «+» композера (task-picker.tsx).
 //
 // Карточки перетаскиваются между колонками и внутри них (HTML5 drag-and-drop),
 // колонки - за заголовок. Любое изменение идёт через сервер (server.ts): он
@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ICONS } from "./icons";
 import { ReportPage } from "./report-page";
+import { TASK_PICKER_POPUP, TaskPicker } from "./task-picker";
 
 const CARD_MIME = "application/x-bb-task-board-card";
 const COLUMN_MIME = "application/x-bb-task-board-column";
@@ -624,5 +625,20 @@ export default definePluginApp((app) => {
     icon: "task-board.report",
     path: "report",
     component: ReportPage,
+  });
+  app.composer.customize({
+    id: "task-mention",
+    experimental_popups: [{ id: TASK_PICKER_POPUP, label: "Упомянуть задачу", component: TaskPicker }],
+    plusMenu: [
+      {
+        id: "task",
+        label: "Упомянуть задачу",
+        icon: "task-board.task",
+        description: "Поиск по номеру, названию и ссылке на задачу",
+        run: ({ composer }) => {
+          composer.experimental_openPopup(TASK_PICKER_POPUP);
+        },
+      },
+    ],
   });
 });

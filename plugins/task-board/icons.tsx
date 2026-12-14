@@ -42,6 +42,12 @@ export const ICONS = {
       <path d="M8 16h.01" />
     </>,
   ),
+  "task-board.task": glyph(
+    <>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="m9 12 2 2 4-4" />
+    </>,
+  ),
   "task-board.prev": glyph(<path d="m15 18-6-6 6-6" />),
   "task-board.next": glyph(<path d="m9 18 6-6-6-6" />),
   "task-board.table": glyph(

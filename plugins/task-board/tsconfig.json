@@ -25,6 +25,7 @@
     "server.ts",
     "app.tsx",
     "report-page.tsx",
+    "task-picker.tsx",
     "icons.tsx",
     "core",
     "components",

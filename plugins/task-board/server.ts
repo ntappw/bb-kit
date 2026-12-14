@@ -31,6 +31,7 @@ import {
   type Via,
 } from "./core/report.ts";
 import { ask as askAgent, DEFAULT_MODEL, findCli, type Engine } from "./core/runner.ts";
+import { matchTasks, mentionContext, taskLabel, type TaskEntry } from "./core/search.ts";
 import { parseTask, pickColumn, STATUS_LINE, UPDATED_LINE } from "./core/taskfile.ts";
 
 const columnSchema = z.object({
@@ -109,7 +110,24 @@ const reportStateSchema = z.object({
 });
 export type ReportState = z.infer<typeof reportStateSchema>;
 
+const foundTaskSchema = z.object({
+  file: z.string(),
+  number: z.string(),
+  title: z.string(),
+  status: z.string(),
+  updated: z.string(),
+  link: z.string(),
+  archived: z.boolean(),
+  /** Подпись плашки упоминания. */
+  label: z.string(),
+});
+export type FoundTask = z.infer<typeof foundTaskSchema>;
+
 export const rpcContract = defineRpcContract({
+  task_search: {
+    input: z.object({ query: z.string().max(2000) }),
+    output: z.object({ tasks: z.array(foundTaskSchema), error: z.string().nullable() }),
+  },
   board_get: {
     input: z.null(),
     output: boardSchema,
@@ -167,6 +185,14 @@ export const ARCHIVE_ID = "__archive__";
 
 const BOARD_CHANGED = "board-changed";
 const REPORT_CHANGED = "report-changed";
+/** Id провайдера упоминаний задач (меню «@» и пункт «Задача» в меню «+»). */
+const MENTION_PROVIDER = "task";
+/** Сколько задач показывать в меню «@». */
+const MENTION_LIMIT = 25;
+/** Сколько задач отдавать окну выбора задачи. */
+const PICKER_LIMIT = 300;
+/** Список задач для поиска перечитывается не чаще раза в столько мс. */
+const TASK_LIST_TTL = 5_000;
 const REPORT_KEY = "report:";
 const AUTO_KEY = "auto:last";
 
@@ -386,9 +412,93 @@ export default async function plugin(bb: BbPluginApi) {
     const inColumn = new Set(columnFiles);
     const rest = (await readOrder()).filter((name) => !inColumn.has(name) && existing.has(name));
     await bb.storage.kv.set("order", [...columnFiles, ...rest]);
+    taskList = null;
     bb.realtime.publish(BOARD_CHANGED, { file: input.file });
     return { status };
   }
+
+  // ------------------------------------------------------------ Упоминание задачи в треде
+  //
+  // Задачу упоминают в композере: через «@» (провайдер упоминаний ниже) или
+  // пунктом «Задача» в меню «+» (окно выбора в app.tsx, данные - task_search).
+  // Плашка несёт имя файла задачи; при отправке resolve отдаёт агенту путь,
+  // статус и ссылку - агенту не нужно искать задачу самому.
+
+  let taskList: { at: number; dir: string; tasks: TaskEntry[] } | null = null;
+
+  /** Задачи в порядке доски. Набор букв в «@» не перечитывает папку на каждую букву. */
+  async function listTasks(): Promise<{ dir: string; tasks: TaskEntry[] }> {
+    if (taskList !== null && Date.now() - taskList.at < TASK_LIST_TTL) return taskList;
+    const board = await loadBoard();
+    if (board.error !== null) throw new Error(board.error);
+    const tasks = board.cards.map(
+      (card): TaskEntry => ({
+        file: card.file,
+        number: card.number,
+        title: card.title,
+        status: card.status,
+        updated: card.updated,
+        link: card.link,
+        archived: card.columnId === ARCHIVE_ID,
+      }),
+    );
+    taskList = { at: Date.now(), dir: board.tasksDir, tasks };
+    return taskList;
+  }
+
+  async function searchTasks(query: string): Promise<{ tasks: FoundTask[]; error: string | null }> {
+    try {
+      const { tasks } = await listTasks();
+      return {
+        tasks: matchTasks(tasks, query)
+          .slice(0, PICKER_LIMIT)
+          .map((task) => ({ ...task, label: taskLabel(task) })),
+        error: null,
+      };
+    } catch (cause) {
+      return { tasks: [], error: errorText(cause) };
+    }
+  }
+
+  /** Контекст для агента по имени файла с плашки. Файл переименовали - ищем по номеру. */
+  async function resolveTask(itemId: string): Promise<{ context: string }> {
+    const s = await config();
+    const statuses = [...(await readColumns()), archiveColumn(s.archiveStatus)];
+    let file = fileNameSchema.safeParse(itemId).success ? itemId : null;
+    if (file !== null) {
+      const names = await taskFileNames(bb.sdk, s.dir);
+      if (!names.includes(file)) {
+        const number = /^(\d+)-/.exec(file)?.[1];
+        file = number === undefined ? null : (names.find((name) => name.startsWith(`${number}-`)) ?? null);
+      }
+    }
+    if (file === null) {
+      return { context: `Пользователь упомянул задачу ${itemId}, но её файла в папке задач ${s.dir} нет.` };
+    }
+    const path = `${s.dir}/${file}`;
+    const read = await bb.sdk.files.read({ path, rootPath: s.dir });
+    if (read.contentEncoding !== "utf8") throw new Error(`Файл задачи ${file} не текстовый`);
+    const info = parseTask(file, read.content);
+    const archived = pickColumn(info.status, statuses, ARCHIVE_ID) === ARCHIVE_ID;
+    return { context: mentionContext({ ...info, archived }, path) };
+  }
+
+  bb.ui.registerMentionProvider({
+    id: MENTION_PROVIDER,
+    label: "Задачи",
+    search: async ({ query }) => {
+      const { tasks } = await listTasks();
+      return matchTasks(tasks, query)
+        .slice(0, MENTION_LIMIT)
+        .map((task) => ({
+          id: task.file,
+          title: taskLabel(task),
+          subtitle: [task.status, task.link].filter(Boolean).join(" · "),
+          icon: "task-board.task",
+        }));
+    },
+    resolve: (itemId) => resolveTask(itemId),
+  });
 
   // ------------------------------------------------------------ Отчёт за день
 
@@ -527,6 +637,7 @@ export default async function plugin(bb: BbPluginApi) {
   });
 
   bb.rpc.register(rpcContract, {
+    task_search: ({ query }) => searchTasks(query),
     board_get: () => loadBoard(),
     columns_set: async ({ columns }) => {
       const ids = new Set<string>([ARCHIVE_ID]);

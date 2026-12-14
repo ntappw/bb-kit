@@ -15,6 +15,7 @@ import {
   usable,
 } from "./core/report.ts";
 import { commitMessage } from "./core/shell.ts";
+import { matchTasks, mentionContext, queryTerms, taskLabel } from "./core/search.ts";
 import { dayNotes, parseLink, parseTask, pickColumn } from "./core/taskfile.ts";
 import { taskMatcher } from "./core/touches.ts";
 
@@ -234,4 +235,62 @@ test("сборка отчёта: описания агента, переспро
   assert.match(failed.note, /нет сети/);
   assert.ok(failed.rows.every((r) => r.summary && r.simple));
   assert.match(digest("2026-09-28", entries), /^Дата: 28\.09\.2026\. Записей: 2\./);
+});
+
+// ------------------------------------------------------------ Упоминание задачи
+
+const REF = "ae6500155d022a1e11f1a07cbd2af546";
+const TASKS_LIST = [
+  { file: "0003-c.md", number: "0003", title: "Отчёт по складам", status: "в работе", updated: "2026-12-10", link: "", archived: false },
+  { file: "0001-a.md", number: "0001", title: "Выгрузка продаж", status: "заархивирована", updated: "2026-09-01", link: `e1cib/data/Задача.ЗадачаИсполнителя?ref=${REF}`, archived: true },
+  { file: "0002-b.md", number: "0002", title: "Ёлочные склады", status: "ждёт ответа", updated: "2026-12-01", link: "https://tracker.example/TASK-7", archived: false },
+];
+const found = (query) => matchTasks(TASKS_LIST, query).map((t) => t.number);
+
+test("поиск задачи: пустой запрос - доска, затем архив", () => {
+  assert.deepEqual(found(""), ["0003", "0002", "0001"]);
+  assert.deepEqual(found("   "), ["0003", "0002", "0001"]);
+});
+
+test("поиск задачи: по номеру и словам названия, ё и регистр не важны", () => {
+  assert.deepEqual(found("2"), ["0002"]);
+  assert.deepEqual(found("0"), ["0003", "0002", "0001"]);
+  assert.deepEqual(found("0001"), ["0001"]);
+  assert.deepEqual(found("СКЛАД"), ["0003", "0002"]);
+  assert.deepEqual(found("елочн склад"), ["0002"]);
+  assert.deepEqual(found("склад продаж"), []);
+});
+
+test("поиск задачи: точный номер - первым в своей группе", () => {
+  const list = [
+    { ...TASKS_LIST[0], number: "0013", title: "Задача 3" },
+    { ...TASKS_LIST[0], file: "0030-x.md", number: "0030", title: "Другая" },
+    { ...TASKS_LIST[0], file: "0003-y.md", number: "0003", title: "Третья" },
+  ];
+  assert.deepEqual(matchTasks(list, "3").map((t) => t.number), ["0003", "0013", "0030"]);
+});
+
+test("поиск задачи: по ссылке целиком, по ref, с адресом базы и в URL-кодировке", () => {
+  assert.deepEqual(found(`e1cib/data/Задача.ЗадачаИсполнителя?ref=${REF}`), ["0001"]);
+  assert.deepEqual(found(REF.slice(0, 12)), ["0001"]);
+  assert.deepEqual(found(`http://do/base/#e1cib/data/Задача.ЗадачаИсполнителя?ref=${REF}`), ["0001"]);
+  assert.deepEqual(found(`e1cib/data/${encodeURIComponent("Задача.ЗадачаИсполнителя")}?ref=${REF}`), ["0001"]);
+  assert.deepEqual(found("tracker.example/task-7"), ["0002"]);
+  assert.deepEqual(found("100%"), []);
+});
+
+test("слова запроса и подпись задачи", () => {
+  assert.deepEqual(queryTerms(`  Склад  e1cib/x?ref=${REF}&a=1 `), ["склад", REF]);
+  assert.equal(taskLabel({ number: "0007", title: "Отчёт" }), "0007. Отчёт");
+  assert.equal(taskLabel({ number: "", title: "Без номера" }), "Без номера");
+  assert.equal(taskLabel({ number: "0007", title: "x".repeat(100) }).length, 60);
+});
+
+test("контекст упоминания для агента", () => {
+  const text = mentionContext(TASKS_LIST[1], "/home/u/tasks/0001-a.md");
+  assert.match(text, /- Задача: 0001\. Выгрузка продаж/);
+  assert.match(text, /- Статус: заархивирована, обновлено 2026-09-01 \(в архиве\)/);
+  assert.match(text, new RegExp(`- Ссылка: e1cib/data/.+\\?ref=${REF}`));
+  assert.match(text, /- Файл задачи: \/home\/u\/tasks\/0001-a\.md/);
+  assert.match(mentionContext(TASKS_LIST[0], "/t/0003-c.md"), /- Ссылка: -/);
 });
