@@ -58,7 +58,7 @@
     {
       "id": "pinned-usage",
       "displayName": "Лимиты в сайдбаре",
-      "description": "Держит открытой штатную карточку лимитов bb с фильтрами и кнопкой обновления.",
+      "description": "При запуске открывает штатные лимиты bb как сворачиваемый раздел боковой панели.",
       "icon": "Gauge",
       "category": "thread-management",
       "tags": ["sidebar", "usage", "limits"],

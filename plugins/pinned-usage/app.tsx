@@ -7,57 +7,58 @@ import { shouldOpen } from './pin';
 const trigger = 'button[data-testid^="plugin-sidebar-footer-item-bb--provider-usage-"]';
 const disclosure = '[id^="plugin-sidebar-footer-disclosure-"]';
 
+// bb measures only the inner scroll area. Let the section size itself so that
+// the heading and separator never clip the last account.
+const dock = 'section[data-testid^="plugin-sidebar-footer-disclosure-bb--provider-usage-"]';
+const styles = `
+${dock} {
+  height: auto !important;
+  transition: none;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 0;
+}
+${dock}::before {
+  content: "Лимиты";
+  display: block;
+  padding: 10px 8px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+`;
+
 function PinUsage() {
   useEffect(() => {
-    let timer: number | undefined;
-    let attempted: HTMLButtonElement | null = null;
+    // Once bb has shown the card, leave subsequent close/open actions to the user.
+    function stop() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    }
     function sync() {
-      timer = undefined;
       const button = document.querySelector<HTMLButtonElement>(trigger);
-      if (!button || !shouldOpen(button.getAttribute('aria-expanded'), button.disabled,
-          !!document.querySelector(disclosure), document.hidden)) {
-        attempted = null;
+      if (!button) return;
+      const expanded = button.getAttribute('aria-expanded');
+      if (expanded === 'true') {
+        stop();
         return;
       }
-      // A host that ignores the click must not cause repeated clicks.
-      if (attempted === button) return;
-      attempted = button;
+      if (!shouldOpen(expanded, button.disabled, !!document.querySelector(disclosure), document.hidden)) return;
+      stop();
       button.click();
-      if (button.getAttribute('aria-expanded') === 'true') attempted = null;
     }
-    function schedule() {
-      if (timer === undefined) timer = window.setTimeout(sync, 120);
-    }
-    const observer = new MutationObserver(records => {
-      for (const record of records) {
-        if (record.type === 'attributes') {
-          if (record.target instanceof Element && record.target.matches(trigger)) {
-            attempted = null;
-            schedule();
-          }
-          continue;
-        }
-        for (const node of [...record.addedNodes, ...record.removedNodes]) {
-          if (node instanceof Element && (node.matches(targets) || node.querySelector(targets))) {
-            schedule();
-            break;
-          }
-        }
-      }
-    });
-    const targets = trigger + ', ' + disclosure;
+    const observer = new MutationObserver(sync);
     observer.observe(document.body, {
       childList: true, subtree: true, attributeFilter: ['aria-expanded', 'disabled'],
     });
-    document.addEventListener('visibilitychange', schedule);
-    schedule();
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', schedule);
-    };
+    document.addEventListener('visibilitychange', sync);
+    const frame = requestAnimationFrame(sync);
+    return stop;
   }, []);
-  return null;
+  return <style>{styles}</style>;
 }
 
 export default definePluginApp(app => {
