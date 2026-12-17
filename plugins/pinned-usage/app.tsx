@@ -11,6 +11,11 @@ const disclosure = '[id^="plugin-sidebar-footer-disclosure-"]';
 // the heading and separator never clip the last account.
 const dock = 'section[data-testid^="plugin-sidebar-footer-disclosure-bb--provider-usage-"]';
 const styles = `
+/* In All accounts bb prefixes the account label with the provider name.
+   Hide the empty group and its divider, but keep the dedicated tab intact. */
+${dock} div:has(> section[aria-label^="opencode " i]:only-child > p):not(:has(button)) {
+  display: none;
+}
 ${dock} {
   height: auto !important;
   transition: none;
