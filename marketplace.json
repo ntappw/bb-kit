@@ -56,6 +56,16 @@
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/thread-age", "ref": "main" } }
     },
     {
+      "id": "pinned-usage",
+      "displayName": "Лимиты в сайдбаре",
+      "description": "Показывает расход лимитов провайдеров и время до сброса внизу боковой панели.",
+      "icon": "Gauge",
+      "category": "thread-management",
+      "tags": ["sidebar", "usage", "limits"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/pinned-usage", "ref": "main" } }
+    },
+    {
       "id": "local-voice",
       "displayName": "Локальный голосовой ввод",
       "description": "Распознает речь для голосового ввода bb на этом компьютере (GigaAM-v4 или Whisper на выбор), без аккаунтов и без отправки звука в интернет.",

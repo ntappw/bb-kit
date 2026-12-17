@@ -79,6 +79,18 @@
       "verify": { "run": "bb plugin list", "expect": "thread-age@… running" }
     },
     {
+      "id": "pinned-usage",
+      "group": "interface",
+      "title": "Лимиты в сайдбаре",
+      "summary": "Показывает расход лимитов провайдеров и время до сброса внизу боковой панели.",
+      "default": false,
+      "source": "плагин pinned-usage из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin pinned-usage --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "pinned-usage@… running" }
+    },
+    {
       "id": "computer-use",
       "group": "agent",
       "title": "Управление компьютером",
