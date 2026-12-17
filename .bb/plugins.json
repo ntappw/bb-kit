@@ -9,6 +9,7 @@
     { "name": "chat-layout", "source": "./plugins/chat-layout" },
     { "name": "thread-age", "source": "./plugins/thread-age" },
     { "name": "pinned-usage", "source": "./plugins/pinned-usage" },
+    { "name": "section-project", "source": "./plugins/section-project" },
     { "name": "local-voice", "source": "./plugins/local-voice" },
     { "name": "task-board", "source": "./plugins/task-board" }
   ]

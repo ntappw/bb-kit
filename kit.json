@@ -91,6 +91,18 @@
       "verify": { "run": "bb plugin list", "expect": "pinned-usage@… running" }
     },
     {
+      "id": "section-project",
+      "group": "interface",
+      "title": "Проект по разделу",
+      "summary": "При создании треда выбирает папку проекта, которая чаще всего встречается в этом разделе.",
+      "default": false,
+      "source": "плагин section-project из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin section-project --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "section-project@… running" }
+    },
+    {
       "id": "computer-use",
       "group": "agent",
       "title": "Управление компьютером",

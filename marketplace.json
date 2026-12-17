@@ -66,6 +66,16 @@
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/pinned-usage", "ref": "main" } }
     },
     {
+      "id": "section-project",
+      "displayName": "Проект по разделу",
+      "description": "При создании треда выбирает папку проекта, которая чаще всего встречается в этом разделе.",
+      "icon": "FolderOpen",
+      "category": "thread-management",
+      "tags": ["sidebar", "projects", "sections"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/section-project", "ref": "main" } }
+    },
+    {
       "id": "local-voice",
       "displayName": "Локальный голосовой ввод",
       "description": "Распознает речь для голосового ввода bb на этом компьютере (GigaAM-v4 или Whisper на выбор), без аккаунтов и без отправки звука в интернет.",
