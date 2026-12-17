@@ -58,7 +58,7 @@
     {
       "id": "pinned-usage",
       "displayName": "Лимиты в сайдбаре",
-      "description": "Показывает расход лимитов провайдеров и время до сброса внизу боковой панели.",
+      "description": "Держит открытой штатную карточку лимитов bb с фильтрами и кнопкой обновления.",
       "icon": "Gauge",
       "category": "thread-management",
       "tags": ["sidebar", "usage", "limits"],
