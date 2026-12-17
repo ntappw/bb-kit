@@ -13,6 +13,7 @@
 | Давность тредов (`thread-age`) | Бледное «5м», «3ч», «2д» в списке тредов справа, на месте индикатора bb: сколько прошло с последней активности, как в Claude Code. | нет | – |
 | Лимиты в сайдбаре (`pinned-usage`) | При запуске открывает штатные лимиты bb как сворачиваемый раздел боковой панели. | нет | – |
 | Проект по разделу (`section-project`) | При создании треда выбирает папку проекта, которая чаще всего встречается в этом разделе. | нет | – |
+| Название треда из задачи (`task-title`) | Берёт точное название из первого сообщения после метки «Задача:», «Название задачи:» или «Наименование задачи:». | нет | – |
 | Управление компьютером | Агенты работают с окнами приложений и браузером в фоне: плагин [Desktop & Browser Agent](https://github.com/qwadrox/bb-plugin-desktop-browser-agent) из каталога bb-community и Cua Driver. Телеметрия Cua выключается. | да | интернет при установке; на macOS – доступ к Accessibility и Screen Recording |
 | Локальный голосовой ввод (`local-voice`) | Распознавание речи для микрофона bb на самом компьютере, без отправки звука в интернет. Две модели на выбор: GigaAM-v4 от Сбера (точнее для русского) и Whisper small (легче). | нет | [uv](https://docs.astral.sh/uv/); для GigaAM-v4 около 1 ГБ на диске и 1,6 ГБ памяти, для Whisper около 0,5 ГБ |
 | Задачи и отчёт за день (`task-board`) | Канбан по Markdown-файлам задач и отчёт за день: что агенты сделали по каждой задаче и проекту и сколько это заняло, для табеля. Файлы задач агенты ведут сами по скиллу плагина. | нет | для описаний в отчёте - Claude Code или Codex |
@@ -40,6 +41,7 @@ bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin chat-la
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin thread-age --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin pinned-usage --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin section-project --yes
+bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-title --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-board --yes
 bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin telegram-notify --yes
 ```

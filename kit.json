@@ -103,6 +103,18 @@
       "verify": { "run": "bb plugin list", "expect": "section-project@… running" }
     },
     {
+      "id": "task-title",
+      "group": "interface",
+      "title": "Название треда из задачи",
+      "summary": "Берёт точное название из первого сообщения после метки «Задача:», «Название задачи:» или «Наименование задачи:».",
+      "default": false,
+      "source": "плагин task-title из этого репозитория",
+      "steps": [
+        { "run": "bb plugin install git:https://github.com/ntappw/bb-kit.git@main --plugin task-title --yes" }
+      ],
+      "verify": { "run": "bb plugin list", "expect": "task-title@… running" }
+    },
+    {
       "id": "computer-use",
       "group": "agent",
       "title": "Управление компьютером",

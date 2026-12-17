@@ -76,6 +76,16 @@
       "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/section-project", "ref": "main" } }
     },
     {
+      "id": "task-title",
+      "displayName": "Название треда из задачи",
+      "description": "Берёт точное название из первого сообщения после метки «Задача:», «Название задачи:» или «Наименование задачи:».",
+      "icon": "TextCursorInput",
+      "category": "thread-management",
+      "tags": ["threads", "titles", "tasks"],
+      "author": { "name": "ntappw", "github": "ntappw" },
+      "source": { "git": { "url": "https://github.com/ntappw/bb-kit.git", "subdir": "plugins/task-title", "ref": "main" } }
+    },
+    {
       "id": "local-voice",
       "displayName": "Локальный голосовой ввод",
       "description": "Распознает речь для голосового ввода bb на этом компьютере (GigaAM-v4 или Whisper на выбор), без аккаунтов и без отправки звука в интернет.",
