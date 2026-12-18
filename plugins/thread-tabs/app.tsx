@@ -42,16 +42,24 @@ interface MenuState { x: number; y: number; id: string }
 function ThreadTabs({ threadId, projectId }: ExperimentalThreadHeaderRowProps) {
   const tabs = useTabs();
   const navigate = useBbNavigate();
-  const { threads } = experimental_useSidebarThreads();
+  const { threads, status } = experimental_useSidebarThreads();
   const byId = useMemo(() => new Map(threads.map(thread => [thread.id, thread])), [threads]);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
   const activeRef = useRef<HTMLDivElement | null>(null);
+  const opened = useRef<string | null>(null);
 
   useEffect(() => {
-    store.open(threadId, lastActive);
+    // Не чистим по неполному списку и не открываем закрытую вкладку при обновлении данных.
+    if (opened.current === threadId) return;
+    if (status !== 'ready') {
+      opened.current = null;
+      return;
+    }
+    opened.current = threadId;
+    store.open(threadId, lastActive, byId);
     lastActive = threadId;
-  }, [threadId]);
+  }, [threadId, status, byId]);
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

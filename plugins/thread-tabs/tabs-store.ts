@@ -9,7 +9,7 @@ export interface TabsStore {
   get(): readonly string[];
   subscribe(listener: Listener): () => void;
   // 26.11.2026 Открыть: если вкладки нет – вставить справа от after (как в VS Code), иначе ничего не менять.
-  open(id: string, after?: string | null): void;
+  open(id: string, after?: string | null, active?: { has(id: string): boolean }): void;
   close(ids: readonly string[]): void;
   move(id: string, beforeId: string | null): void;
 }
@@ -41,9 +41,10 @@ export function createTabsStore(storage: Pick<Storage, 'getItem' | 'setItem'> | 
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    open(id, after) {
-      if (tabs.includes(id)) return;
-      const next = [...tabs];
+    open(id, after, active) {
+      // Текущий тред может появиться в сайдбаре позже заголовка.
+      const next = tabs.filter(tab => tab === id || !active || active.has(tab));
+      if (next.includes(id)) return commit(next);
       const index = after ? next.indexOf(after) : -1;
       if (index >= 0) next.splice(index + 1, 0, id); else next.push(id);
       // 26.11.2026 Сверх лимита убираем самые левые вкладки, но не только что открытую.

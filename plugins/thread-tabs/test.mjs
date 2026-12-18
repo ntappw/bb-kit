@@ -61,6 +61,23 @@ test('persists, survives bad data and caps the count', () => {
   assert.doesNotThrow(() => createTabsStore(null).open('a'));
 });
 
+test('stale entries at the right never evict live tabs at the left', () => {
+  const live = ['a', 'b', 'c'];
+  const stale = Array.from({ length: maxTabs - live.length }, (_, i) => 'gone' + i);
+  const storage = memory({ [storageKey]: JSON.stringify([...live, ...stale]) });
+  const store = createTabsStore(storage);
+  store.open('new', 'b', new Set(live));
+  assert.deepEqual(store.get(), ['a', 'b', 'new', 'c']);
+  assert.deepEqual(createTabsStore(storage).get(), store.get());
+});
+
+test('opening a restored tab cleans up stale ids without moving the current tab', () => {
+  const storage = memory({ [storageKey]: '["a","gone","current","b"]' });
+  const store = createTabsStore(storage);
+  store.open('current', null, new Set(['a', 'b']));
+  assert.deepEqual(createTabsStore(storage).get(), ['a', 'current', 'b']);
+});
+
 test('neighbor after closing the active tab', () => {
   const tabs = ['a', 'b', 'c', 'd'];
   assert.equal(neighborAfterClose(tabs, ['b'], 'c'), 'c');
