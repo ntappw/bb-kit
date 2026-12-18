@@ -10,7 +10,7 @@
 //
 // Отчёт за день. Строка - задача (тред работал с её файлом) или проект bb
 // (работа вне задач). Данные - из истории тредов bb (core/collect.ts),
-// описания - одним вызовом Claude Code или Codex без инструментов
+// описания - через Claude Code или Codex без инструментов
 // (core/runner.ts), без них - из «Отчёт по дням» файла задачи. Отчёт хранится
 // по дням; правки строк вручную при пересборке сохраняются.
 
@@ -28,7 +28,6 @@ import {
   workMinutesValue,
   WORK_MINUTES,
   type Report,
-  type Via,
 } from "./core/report.ts";
 import { ask as askAgent, DEFAULT_MODEL, findCli, type Engine } from "./core/runner.ts";
 import { matchTasks, mentionContext, taskLabel, type TaskEntry } from "./core/search.ts";
@@ -250,7 +249,7 @@ export default async function plugin(bb: BbPluginApi) {
       label: "Кто пишет описания в отчёте за день",
       options: ["auto", "claude", "codex", "simple"],
       experimental_optionLabels: {
-        auto: "Claude Code или Codex - что установлено",
+        auto: "Сначала Claude Code, при сбое - Codex",
         claude: "Claude Code",
         codex: "Codex",
         simple: "Без агента: «Отчёт по дням» из файлов задач и коммиты",
@@ -510,21 +509,22 @@ export default async function plugin(bb: BbPluginApi) {
     return parsed.success ? parsed.data : null;
   }
 
-  /** Чем писать описания: выбранный агент, если его CLI нашёлся. */
-  function pickEngine(choice: string): { engine: Engine | null; cli: string; missing: string } {
+  function pickEngines(choice: string, model: string) {
     const wanted: Engine[] = choice === "claude" || choice === "codex" ? [choice] : choice === "simple" ? [] : ["claude", "codex"];
-    for (const engine of wanted) {
-      const cli = findCli(engine);
-      if (cli) return { engine, cli, missing: "" };
-    }
-    const missing = wanted.length === 1 ? ENGINE_NAMES[wanted[0]!] : wanted.length ? "Claude Code и Codex" : "";
-    return { engine: null, cli: "", missing };
+    const agents = wanted.flatMap((via) => {
+      const cli = findCli(via);
+      return cli ? [{ via, cli, model: model || DEFAULT_MODEL[via] }] : [];
+    });
+    // Имя модели основного агента может быть неизвестно резервному.
+    for (const agent of agents.slice(1)) agent.model = DEFAULT_MODEL[agent.via];
+    const missing = agents.length ? "" : wanted.map((via) => ENGINE_NAMES[via]).join(" и ");
+    return { agents, missing };
   }
 
   function engineText(choice: string, model: string): string {
-    const picked = pickEngine(choice);
-    if (picked.engine) return `${ENGINE_NAMES[picked.engine]}${model || DEFAULT_MODEL[picked.engine] ? ` (${model || DEFAULT_MODEL[picked.engine]})` : ""}`;
-    return picked.missing ? `простые описания: не найден ${picked.missing}` : "простые описания";
+    const { agents, missing } = pickEngines(choice, model);
+    if (agents.length) return agents.map(({ via, model }) => ENGINE_NAMES[via] + (model ? ` (${model})` : "")).join(" -> ");
+    return missing ? `простые описания: не найден ${missing}` : "простые описания";
   }
 
   async function reportState(dayInput: string | null): Promise<ReportState> {
@@ -566,25 +566,22 @@ export default async function plugin(bb: BbPluginApi) {
       try {
         const s = await config();
         const { entries, threads } = await collectDay(bb.sdk, { day, tasksDir: s.dir, signal: controller.signal, log });
-        const picked = pickEngine(s.reportEngine);
-        const model = picked.engine ? s.reportModel.trim() || DEFAULT_MODEL[picked.engine] : "";
-        const engine = picked.engine;
-        const ask = engine
-          ? (system: string, prompt: string) => askAgent(engine, picked.cli, system, prompt, { model, signal: controller.signal })
-          : null;
+        const { agents, missing } = pickEngines(s.reportEngine, s.reportModel.trim());
         const prev = await readReport(day);
         const report = await buildReport(entries, {
           day,
-          ask,
-          via: (engine ?? "simple") as Via,
-          model,
+          signal: controller.signal,
+          agents: agents.map(({ via, cli, model }) => ({
+            via, model,
+            ask: (system, prompt) => askAgent(via, cli, system, prompt, { model, signal: controller.signal }),
+          })),
           instructions: s.reportInstructions,
           workMinutes: prev?.workMinutes ?? (parseWorkTime(s.workTime) || WORK_MINUTES),
           distribute: prev?.distribute ?? s.distribute,
           log,
         });
-        if (picked.missing && entries.length) {
-          report.note = [report.note, `Не найден ${picked.missing} - простые описания.`].filter(Boolean).join(" ");
+        if (missing && entries.length) {
+          report.note = [report.note, `Не найден ${missing} - простые описания.`].filter(Boolean).join(" ");
         }
         // Поправленное вручную при пересборке не теряем.
         const edited = new Map((prev?.rows ?? []).filter((r) => r.edited).map((r) => [r.key, r.summary]));

@@ -213,7 +213,7 @@ test("сборка отчёта: описания агента, переспро
     return '[{"id": 2, "summary": "Разобраны остатки на складах"}]';
   };
   const report = await buildReport(entries, {
-    day: "2026-09-28", ask, via: "claude", model: "sonnet", instructions: "Последней строкой - трудозатраты на 5 минут.",
+    day: "2026-09-28", agents: [{ ask, via: "claude", model: "sonnet" }], instructions: "Последней строкой - трудозатраты на 5 минут.",
     workMinutes: 480, distribute: true,
   });
   assert.equal(asked.length, 2, "по негодной строке переспросили один раз");
@@ -227,8 +227,32 @@ test("сборка отчёта: описания агента, переспро
   assert.equal(report.via, "claude");
   assert.equal(toTsv(report).split("\n")[0], "Задача\tЧто сделано\tФакт\tВ табель");
 
+  const calls = [];
+  const limited = { via: "claude", model: "sonnet", ask: async () => {
+    calls.push("claude");
+    throw new Error("Claude: You've hit your 5-hour limit");
+  }};
+  const codex = { via: "codex", model: "", ask: async () => {
+    calls.push("codex");
+    return '[{"id":1,"summary":"Доработана выгрузка заказов со скидками"}]';
+  }};
+  const opts = { day: report.day, instructions: "", workMinutes: 480, distribute: false };
+  const backup = await buildReport(entries.slice(0, 1), { ...opts, agents: [limited, codex] });
+  assert.deepEqual(calls, ["claude", "codex"]);
+  assert.equal(backup.via, "codex");
+  assert.equal(backup.model, "");
+  assert.equal(backup.note, "");
+  assert.equal(backup.rows[0].simple, false);
+
+  const controller = new AbortController();
+  await assert.rejects(buildReport(entries, {
+    ...opts, signal: controller.signal,
+    agents: [{ ...limited, ask: async () => { controller.abort(); throw new Error("отмена"); } }, codex],
+  }), { name: "AbortError" });
+  assert.deepEqual(calls, ["claude", "codex"]);
+
   const failed = await buildReport(entries, {
-    day: "2026-09-28", ask: async () => { throw new Error("нет сети"); }, via: "codex", model: "",
+    day: "2026-09-28", agents: [limited, { ask: async () => { throw new Error("нет сети"); }, via: "codex", model: "" }],
     instructions: "", workMinutes: 480, distribute: false,
   });
   assert.equal(failed.via, "simple");

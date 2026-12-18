@@ -2,7 +2,7 @@
 // предложения, время - фактическое и (по желанию) рабочий день, раскиданный
 // по строкам пропорционально факту.
 //
-// Описания пишет агент одним вызовом без инструментов (runner.ts). Ответ
+// Описания пишет агент без инструментов (runner.ts). Ответ
 // проверяем: пустое, короткое, не по-русски или служебная пометка - по таким
 // строкам переспрашиваем один раз; не вышло - простое описание: «Отчёт по дням»
 // из файла задачи, иначе коммиты, запросы, число изменённых файлов.
@@ -350,10 +350,8 @@ export type Ask = (system: string, prompt: string) => Promise<string>;
 
 export interface BuildOptions {
   day: string;
-  /** Чем писать описания; null - простое описание. */
-  ask: Ask | null;
-  via: Via;
-  model: string;
+  agents: { ask: Ask; via: Exclude<Via, "simple">; model: string }[];
+  signal?: AbortSignal;
   instructions: string;
   workMinutes: number;
   distribute: boolean;
@@ -391,11 +389,13 @@ export async function buildReport(entries: DayEntry[], o: BuildOptions): Promise
     return report;
   }
   let extra: AnswerItem[] = [];
-  if (o.ask) {
+  for (const { ask, via, model } of o.agents) {
+    o.signal?.throwIfAborted();
+    report.note = "";
     const own = o.instructions.trim();
     const system = systemPrompt(own);
-    const ask = o.ask;
     const askAbout = async (idx: number[]) => {
+      o.signal?.throwIfAborted();
       const ids = idx.map((i) => i + 1);
       const answer = parseAnswer(await ask(system, digest(o.day, idx.map((i) => entries[i]!), ids)));
       return { summaries: matchAnswer(ids, answer), extra: own ? answer.filter((x) => x.extra) : [] };
@@ -435,15 +435,17 @@ export async function buildReport(entries: DayEntry[], o: BuildOptions): Promise
       if (missing === report.rows.length) {
         report.note = "Простые описания: агент дважды ответил не по делу.";
       } else {
-        report.via = o.via;
-        report.model = o.model;
+        report.via = via;
+        report.model = model;
         if (missing) report.note = `Агент не описал строк: ${missing} - для них простое описание.`;
         extra = added;
       }
     } catch (err) {
       report.note = `Простые описания: ${(err as Error).message}.`;
-      o.log?.(`отчёт ${o.day}: ${(err as Error).message}`);
     }
+    o.signal?.throwIfAborted();
+    if (report.via !== "simple") break;
+    o.log?.(`отчёт ${o.day}: ${via}: ${report.note}`);
   }
   entries.forEach((e, i) => {
     if (!report.rows[i]!.summary) report.rows[i]!.summary = simpleSummary(e);
